@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aimi 英语">
+<link rel="icon" href="assets/moon.png">
+<link rel="apple-touch-icon" href="assets/moon.png">
+<meta name="theme-color" content="#fdf6e6">
+<title>Aimi 小小花园 · 幼儿英语</title>
+<style>
+:root{
+  --cream:#fdf6e6; --cream2:#f9ecd2; --ink:#6d4728; --ink2:#a1805c;
+  --yellow:#fce3b2; --mint:#a6dbb9; --green:#cfe8a6;
+  --pink:#ff9ec0; --card:#fffdf7; --line:#f2e4cb;
+  --shadow:0 8px 22px rgba(160,128,84,.16);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;touch-action:manipulation;overscroll-behavior-y:none}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:#f6ecd8;
+  min-height:100vh; padding-bottom:env(safe-area-inset-bottom);
+}
+#app{max-width:460px;margin:0 auto;position:relative;overflow:hidden;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#fdf7e8 0%,#fbf2dd 44%,#f1f7e6 70%,#edf5e3 100%);
+  min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+img{-webkit-user-drag:none;user-select:none}
+
+/* ---------------- 顶部插画区 ---------------- */
+.hero{position:relative;z-index:1;padding-top:18px}
+.hero .bg{display:block;width:100%;height:auto;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0,#000 8%,#000 85%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0,#000 8%,#000 85%,rgba(0,0,0,0) 100%)}
+.brandline{position:absolute;left:14px;top:12px;z-index:6;max-width:56%}
+.brandline .moon{width:52px;display:block;margin:0 0 8px 4px;
+  filter:drop-shadow(0 4px 8px rgba(205,160,95,.32));animation:float 4.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+.bname{font-size:40px;font-weight:900;letter-spacing:1.5px;line-height:1;color:#6d4728;
+  text-shadow:0 2px 0 rgba(255,255,255,.75),0 5px 12px rgba(190,150,95,.18)}
+.bsub{font-size:12.5px;color:#8a6a48;font-weight:700;margin-top:7px;line-height:1.55;letter-spacing:.2px}
+.topright{position:absolute;right:12px;top:14px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.tagline{font-size:12px;color:#8a6a48;font-weight:800;display:flex;align-items:center;gap:3px;
+  background:rgba(255,250,238,.82);padding:3px 8px;border-radius:999px;box-shadow:0 2px 6px rgba(160,130,90,.12)}
+.gear{width:44px;height:44px;border-radius:50%;background:#fffdf8;
+  box-shadow:0 3px 10px rgba(160,128,84,.28);display:flex;align-items:center;justify-content:center}
+.gear svg{width:23px;height:23px}
+.gear:active{transform:scale(.93)}
+.pills{display:flex;gap:5px;margin-top:9px}
+.pill{background:rgba(255,253,247,.92);border:1px solid var(--line);border-radius:999px;
+  padding:4px 8px;font-size:12px;font-weight:800;box-shadow:0 2px 6px rgba(160,130,90,.14);white-space:nowrap}
+.pill.bump{animation:bump .45s ease}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+/* 舞台：水彩纸娃娃 + 小兔子伙伴
+   每件装扮图都是同一张 600×1680 的透明画布，衣服已经摆在自己的位置上，
+   这里只要按顺序叠起来即可，不再逐件算百分比坐标 */
+.stage{position:absolute;left:46.5%;bottom:10%;width:25.5%;transform:translateX(-50%);z-index:4}
+.dollbox{position:relative;width:100%;z-index:2}
+.dollbox img{position:absolute;left:0;top:0;width:100%;height:auto;pointer-events:none;
+  -webkit-user-select:none;user-select:none}
+.dollbox img.base{position:relative;
+  filter:drop-shadow(0 9px 12px rgba(120,90,60,.17))}
+.stage .buddy{position:absolute;left:92%;bottom:-2%;width:60%;z-index:1;
+  filter:drop-shadow(0 5px 8px rgba(120,90,60,.2));animation:float 5.2s ease-in-out infinite}
+.stage.happy{animation:hop .6s ease 2}
+@keyframes hop{0%,100%{transform:translateX(-50%) translateY(0)}45%{transform:translateX(-50%) translateY(-11px)}}
+
+.stars{position:absolute;left:39%;top:2.5%;z-index:5;display:flex;gap:4px;transform:translateX(-50%)}
+.stars svg{width:15px;height:15px;animation:twinkle 2.6s ease-in-out infinite}
+.stars svg:nth-child(2){width:11px;height:11px;margin-top:6px;animation-delay:.5s}
+.stars svg:nth-child(3){width:13px;height:13px;margin-top:-2px;animation-delay:1s}
+@keyframes twinkle{0%,100%{transform:translateY(0) scale(1);opacity:.95}50%{transform:translateY(-4px) scale(1.12);opacity:1}}
+.butterfly{position:absolute;right:14%;top:40%;font-size:19px;z-index:5;
+  animation:flit 5s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(150,110,60,.2))}
+@keyframes flit{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(-10px,-9px) rotate(8deg)}}
+
+/* 蝴蝶 & 蜜蜂：在插画区里绕圈飞 */
+.bugs{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.bug{position:absolute;pointer-events:none;line-height:1;
+  filter:drop-shadow(0 2px 3px rgba(140,100,60,.22));
+  animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+.bug>span{display:inline-block;animation:flap .3s ease-in-out infinite alternate}
+.bug svg{display:block;width:100%;height:auto}
+.bug.bee>span{animation-duration:.15s}
+@keyframes flap{from{transform:scaleX(.84) rotate(-5deg)}to{transform:scaleX(1.08) rotate(5deg)}}
+@keyframes flyA{0%{transform:translate(0,0) rotate(-8deg)}28%{transform:translate(46px,-30px) rotate(7deg)}
+  55%{transform:translate(88px,6px) rotate(-5deg)}78%{transform:translate(32px,34px) rotate(8deg)}
+  100%{transform:translate(0,0) rotate(-8deg)}}
+@keyframes flyB{0%{transform:translate(0,0) rotate(6deg)}25%{transform:translate(-38px,22px) rotate(-7deg)}
+  52%{transform:translate(-70px,-18px) rotate(5deg)}76%{transform:translate(-24px,-38px) rotate(-6deg)}
+  100%{transform:translate(0,0) rotate(6deg)}}
+@keyframes flyC{0%{transform:translate(0,0) rotate(-4deg)}22%{transform:translate(26px,26px) rotate(9deg)}
+  47%{transform:translate(-14px,48px) rotate(-9deg)}72%{transform:translate(-34px,14px) rotate(6deg)}
+  100%{transform:translate(0,0) rotate(-4deg)}}
+
+.bubble{position:absolute;right:8px;top:33%;z-index:7;max-width:47%;cursor:pointer;
+  background:rgba(255,253,247,.96);border:1.5px solid #f6e7cd;border-radius:16px;padding:8px 11px;
+  font-size:11.5px;line-height:1.45;font-weight:700;color:#7a5535;white-space:normal;
+  box-shadow:0 5px 14px rgba(150,120,80,.18)}
+.bubble:after{content:"";position:absolute;left:20px;bottom:-6px;width:11px;height:11px;
+  background:rgba(255,253,247,.96);border-left:1.5px solid #f6e7cd;border-bottom:1.5px solid #f6e7cd;
+  transform:rotate(-45deg)}
+.fly{position:absolute;font-size:24px;animation:fly .85s ease forwards;pointer-events:none;z-index:9}
+@keyframes fly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.55)}}
+
+/* ---------------- 三个大按钮 ---------------- */
+.bigbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:0 12px;margin-top:-16px;position:relative;z-index:8}
+.bigbtns button{border-radius:26px;padding:15px 4px 13px;display:flex;flex-direction:column;align-items:center;
+  gap:5px;box-shadow:0 8px 18px rgba(150,120,70,.16),inset 0 -3px 0 rgba(255,255,255,.55);
+  transition:transform .12s ease}
+.bigbtns button:active{transform:scale(.95)}
+.bigbtns img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(140,100,60,.18))}
+.bigbtns .tx{font-size:15.5px;font-weight:900;letter-spacing:.6px;color:#6b4527}
+.bigbtns .sub{font-size:9.5px;color:#8f6e4c;opacity:.9;letter-spacing:.2px}
+.bigbtns button[data-act="feed"]{background:linear-gradient(180deg,#fde9bf,#f9d79b)}
+.bigbtns button[data-act="weed"]{background:linear-gradient(180deg,#b3e3c4,#93d2a9)}
+.bigbtns button[data-act="dress"]{background:linear-gradient(180deg,#d8edb3,#c3e18f)}
+
+/* ---------------- 我的收集 ---------------- */
+.collect{margin:16px 12px 0;background:rgba(255,253,247,.94);border-radius:24px;padding:13px 12px 12px;
+  box-shadow:0 8px 22px rgba(160,128,84,.13);border:1px solid rgba(246,231,205,.9)}
+.collect .ct{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}
+.collect h3{margin:0;font-size:17px;letter-spacing:.8px;font-weight:900}
+.collect .more{font-size:12px;color:#a97f3f;font-weight:800;display:flex;align-items:center;gap:3px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.wcard{text-align:center;position:relative}
+.wt{aspect-ratio:1/1;border-radius:15px;background:#f7f2e6;display:flex;align-items:center;justify-content:center;
+  border:2px solid transparent;transition:transform .12s ease}
+.wt img{width:78%;height:78%;object-fit:contain}
+.wcard .nm{font-size:10px;margin-top:4px;color:#8a6a48;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wcard.locked .wt img{filter:grayscale(1);opacity:.62}
+.wcard.locked .nm{color:#ab9a84}
+.wcard .lk{position:absolute;right:50%;transform:translateX(50%);bottom:26%;font-size:13px;opacity:.75}
+.wcard.on .wt{border-color:#ffb3cd;background:#fff1f6;box-shadow:0 0 0 3px rgba(255,179,205,.28)}
+.wcard.on .nm{color:#e0709a}
+.wcard .ok{position:absolute;right:6px;bottom:24px;width:17px;height:17px;border-radius:50%;
+  background:#ffa8c6;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 5px rgba(230,120,160,.4)}
+
+/* 底部装饰与脚注 */
+.bush{height:54px;margin-top:8px;
+  background:url(assets/bg.jpg) center 96%/cover no-repeat;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0,#000 55%);
+  mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0,#000 55%);opacity:.95}
+.foot{text-align:center;font-size:11px;color:#a08a6d;margin:14px 0 16px}
+.bush{height:80px;margin-top:auto;background:url(assets/bg.jpg) center 94%/cover no-repeat;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0,#000 52%);
+  mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0,#000 52%)}
+.foot a{color:#9aaf8c;text-decoration:none;margin:0 7px}
+
+/* ---------------- 关卡条 ---------------- */
+.levelbar{margin:12px 12px 0;background:linear-gradient(180deg,#fffdf6,#fdf3e0);border:1px solid #f4e7cd;
+  border-radius:22px;padding:12px 14px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 8px 20px rgba(160,128,84,.12)}
+.lvtag{font-size:14px;font-weight:900;letter-spacing:.5px}
+.lvtag b{font-size:20px;color:#e0813f}
+.dots{display:flex;gap:6px;margin-top:8px}
+.dots i{width:13px;height:13px;border-radius:50%;background:#efe2c9;display:block}
+.dots i.on{background:linear-gradient(180deg,#ffcb74,#f79b3e);box-shadow:inset 0 0 0 2px #fdeccd}
+.lvhint{font-size:10.5px;color:#a1805c;margin-top:8px;font-weight:700}
+.chestBtn{position:relative;width:68px;height:68px;border-radius:20px;background:#fff7e6;display:flex;
+  align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px #f6e3c2;flex:0 0 auto;transition:transform .12s}
+.chestBtn:active{transform:scale(.94)}
+.chestBtn img{width:54px}
+.chestBtn.locked img{opacity:.55;filter:grayscale(.55)}
+.chestBtn.has{animation:chestBounce 1.8s ease-in-out infinite}
+.chestBtn b{position:absolute;right:-4px;top:-4px;background:#ff6b81;color:#fff;font-size:11px;font-weight:900;
+  min-width:19px;height:19px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 5px rgba(220,90,120,.4)}
+@keyframes chestBounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-3deg)}}
+
+/* ---------------- 宝箱弹层 ---------------- */
+.chestbox{text-align:center;padding:8px 6px 4px}
+.chestbox .big{width:158px;animation:chestShake .9s ease-in-out infinite}
+@keyframes chestShake{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.chestbox .gain{width:126px;animation:gainIn .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes gainIn{0%{transform:scale(.35) rotate(-14deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.gname{font-size:17px;font-weight:900;margin-top:10px}
+.gtip{font-size:12px;color:#a1805c;margin-top:5px}
+.okbtn{margin-top:15px;width:100%;padding:12px;border-radius:16px;background:linear-gradient(180deg,#ffd98a,#f9bd55);
+  font-weight:900;font-size:15px;color:#7a4a1d;box-shadow:0 6px 14px rgba(240,170,80,.35)}
+.okbtn:active{transform:scale(.97)}
+
+/* ---------------- 弹层 ---------------- */
+.sheet{position:fixed;inset:0;background:rgba(70,55,40,.44);display:none;z-index:50;
+  align-items:flex-end;justify-content:center}
+.sheet.show{display:flex}
+.sbox{width:100%;max-width:460px;max-height:94vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fffcf4;
+  border-radius:26px 26px 0 0;padding:10px 14px calc(26px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 30px rgba(90,70,50,.25);animation:up .25s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.shead{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;margin:-10px 0 10px;padding:10px 0;background:#fffcf4;box-shadow:0 6px 12px -10px rgba(90,70,50,.55)}
+.shead h4{margin:0;font-size:16px;flex:1;font-weight:900}
+.shead .x{width:auto;min-width:34px;height:34px;padding:0 11px;border-radius:999px;background:#f4e8d4;font-size:13px;font-weight:800;flex:0 0 auto;white-space:nowrap}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:7px 11px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.chip.on{background:#8bcf9f;color:#fff;border-color:#8bcf9f}
+
+/* ---------------- 答题 ---------------- */
+.quiz{margin-top:6px;text-align:center}
+.spk{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#f6e9d5);
+  border:3px solid #fff;box-shadow:0 8px 20px rgba(150,120,80,.22),inset 0 -4px 10px rgba(160,130,90,.12);
+  font-size:34px;display:inline-flex;align-items:center;justify-content:center;margin:2px auto 4px}
+.spk:active{transform:scale(.94)}
+.spk.playing{animation:pulse .9s ease infinite}
+@keyframes pulse{0%,100%{box-shadow:0 8px 20px rgba(150,120,80,.22),0 0 0 0 rgba(139,207,159,.5)}
+50%{box-shadow:0 8px 20px rgba(150,120,80,.22),0 0 0 12px rgba(139,207,159,0)}}
+.hint{font-size:12.5px;color:var(--ink2);margin:2px 0 9px;font-weight:700}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 6px 8px;
+  box-shadow:0 4px 12px rgba(150,120,80,.10);display:flex;flex-direction:column;align-items:center;gap:2px;
+  min-height:108px;justify-content:center;transition:transform .12s ease}
+.opt:active{transform:scale(.96)}
+.opt .emo{font-size:46px;line-height:1.05}
+.opt .pic{width:74px;height:74px;object-fit:contain;display:block;pointer-events:none}
+.opt .num{font-size:44px;font-weight:900;line-height:1.05;color:#6b5137;-webkit-text-stroke:1px #f6e7cf}
+.opt .chip{width:54px;height:54px;border-radius:16px;border:2px solid rgba(120,90,60,.18);
+  box-shadow:inset 0 -5px 10px rgba(0,0,0,.07),0 2px 6px rgba(150,120,80,.12)}
+.opt .shape{width:58px;height:58px}
+.opt .lab{font-size:13px;font-weight:800;opacity:0;transition:opacity .2s;letter-spacing:.4px}
+.opt.reveal .lab{opacity:1}
+.opt.right{border-color:#8bcf9f;background:#eefaee;animation:pop .4s ease}
+.opt.wrong{border-color:#f3b6b6;background:#fdf0f0;animation:shake .35s ease}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.opt.gone{opacity:.35}
+
+/* ---------------- 菜地 ---------------- */
+.garden{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.weed{background:linear-gradient(180deg,#f4fbe9,#e6f4d6);border:2px dashed #bcd9a8;border-radius:16px;
+  padding:10px 4px;font-size:30px;position:relative}
+.weed .badge{position:absolute;right:6px;top:4px;font-size:10px;font-weight:800;color:#b26a6a}
+.emptybox{text-align:center;padding:26px 12px;color:var(--ink2);font-size:13.5px;line-height:1.7}
+
+/* ---------------- 衣柜 ---------------- */
+.slots{display:flex;gap:6px;font-size:11.5px;color:var(--ink2);margin:2px 0 8px}
+.dtop{display:flex;gap:10px;align-items:center;margin:2px 0 4px}
+.dtop .dleft{flex:1;min-width:0}
+.dhint{font-size:11px;line-height:1.6;color:#a08a6d;margin-top:2px}
+.dnow{margin-top:8px;font-size:11.5px;line-height:1.6;font-weight:700;color:#7a5535;
+  background:#fdf3e2;border:1px dashed #f0dcbb;border-radius:12px;padding:6px 8px}
+.dprev{width:66px;flex:none;padding:3px 3px 1px;border-radius:14px;
+  background:linear-gradient(180deg,#fdf7ea,#eef7e6);border:1px solid var(--line)}
+.dpbox{position:relative;width:100%}
+.dpbox img{position:absolute;left:0;top:0;width:100%;height:auto;pointer-events:none}
+.dpbox img.base{position:relative}
+.sgrp{display:flex;align-items:baseline;gap:7px;margin:11px 2px 6px}
+.sgrp b{font-size:13px;color:#6b4f3a;letter-spacing:.5px}
+.sgrp span{font-size:10.5px;color:#a08a6d}
+.dressgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.dcard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px 4px 6px;text-align:center;position:relative}
+.dcard img{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto}
+.dcard .nm{font-size:10.5px;margin-top:2px;font-weight:700}
+.dcard .lock{font-size:10px;color:#b26a6a;margin-top:2px}
+.dcard.on{border-color:var(--pink);background:#fff4f7;box-shadow:0 0 0 3px rgba(255,158,192,.22)}
+.dcard.locked img{filter:grayscale(1);opacity:.5}
+
+/* ---------------- 家长页 ---------------- */
+.pstats{font-size:12.5px;line-height:1.9}
+.pstats table{width:100%;border-collapse:collapse;font-size:12.5px}
+.pstats td,.pstats th{padding:5px 4px;border-bottom:1px solid #f0e6d3;text-align:left}
+.pstats th{color:var(--ink2);font-weight:600}
+.pstats .num{text-align:right;font-variant-numeric:tabular-nums}
+.warn{background:#fff6e5;border:1px solid #f0dcb8;border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.6;margin-top:10px}
+.danger{margin-top:14px;width:100%;padding:11px;border-radius:14px;background:#fdeeee;color:#b34747;font-weight:700;font-size:13px}
+
+/* ---------------- 主人登录 / 存档 ---------------- */
+.gate{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:22px;
+  background:linear-gradient(180deg,#fdf7e8 0%,#f6f2dd 55%,#e9f2dd 100%)}
+.gate.show{display:flex}
+.gatecard{width:100%;max-width:358px;background:#fffdf7;border:1px solid #f4e7cd;border-radius:28px;
+  padding:22px 18px 18px;text-align:center;box-shadow:0 18px 44px rgba(150,120,80,.22);animation:up .32s ease}
+.gmo{width:74px;display:block;margin:0 auto 4px;filter:drop-shadow(0 6px 10px rgba(205,160,95,.32));
+  animation:float 4.5s ease-in-out infinite}
+.gtitle{font-size:19px;font-weight:900;letter-spacing:.5px}
+.gsub{font-size:12px;color:#a1805c;line-height:1.65;margin-top:7px}
+.ginput{margin-top:14px;width:100%;padding:13px 14px;border-radius:16px;border:2px solid #f0e0c4;background:#fffef9;
+  font-size:17px;font-weight:800;text-align:center;color:#6d4728;outline:none;font-family:inherit}
+.ginput:focus{border-color:#a6dbb9;box-shadow:0 0 0 4px rgba(166,219,185,.28)}
+#passInput{margin-top:9px;letter-spacing:2px}
+.gchips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:11px}
+.gchips .chip{padding:6px 12px;font-size:12.5px}
+.gbtn{margin-top:15px;width:100%;padding:14px;border-radius:18px;font-size:17px;font-weight:900;color:#7a4a1d;
+  background:linear-gradient(180deg,#ffd98a,#f9bd55);box-shadow:0 8px 18px rgba(240,170,80,.36)}
+.gbtn:active{transform:scale(.97)}
+.gnote{font-size:11px;color:#b08a5e;margin-top:10px;line-height:1.6;min-height:15px}
+.own{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff7e6;border:1px solid #f2e2c2;
+  border-radius:14px;padding:9px 11px;font-size:13px;font-weight:800;margin-bottom:10px}
+.mini{padding:6px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:11.5px;font-weight:800;color:#8a6a48}
+.bk{width:100%;height:76px;margin-top:8px;border-radius:12px;border:1px solid #f0dcb8;background:#fffdf6;
+  font-size:10px;color:#8a6a48;padding:7px;font-family:ui-monospace,Menlo,monospace;resize:none}
+.bkrow{display:flex;gap:8px;margin-top:8px}
+.bkrow button{flex:1;padding:9px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:800;color:#8a6a48}
+
+/* ---------------- toast ---------------- */
+.flycarrot{position:fixed;z-index:130;font-size:30px;line-height:1;transform:translate(-50%,-50%) scale(1);
+  transition:transform .68s cubic-bezier(.35,-.15,.55,1);pointer-events:none;
+  filter:drop-shadow(0 4px 6px rgba(150,110,70,.25))}
+.flycarrot.go{transform:translate(-50%,-50%) translate(var(--tx),var(--ty)) scale(.55)}
+.spark{position:fixed;z-index:129;font-size:14px;pointer-events:none;animation:sparkUp .85s ease-out forwards}
+@keyframes sparkUp{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1}
+100%{opacity:0;transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) scale(1.2)}}
+.plus1{position:fixed;z-index:131;font-size:15px;font-weight:900;color:#e2643f;pointer-events:none;
+  text-shadow:0 2px 0 #fff,0 0 6px #fff;animation:plusUp 1s ease-out forwards}
+@keyframes plusUp{0%{opacity:0;transform:translate(-50%,0) scale(.7)}22%{opacity:1}
+100%{opacity:0;transform:translate(-50%,-36px) scale(1.12)}}
+#toast{position:fixed;left:50%;bottom:26%;transform:translateX(-50%) scale(.9);opacity:0;
+  background:rgba(80,62,45,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;font-weight:700;
+  transition:opacity .2s,transform .2s;pointer-events:none;z-index:99;max-width:80vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) scale(1)}
+
+/* ---------------- 平板适配（>=680px）：等比放大交互元素，横竖屏均居中 ---------------- */
+@media (min-width:680px){
+  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);
+       padding-top:env(safe-area-inset-top)}
+  #app{max-width:720px;box-shadow:0 12px 48px rgba(120,90,50,.16)}
+  .brandline{left:22px;top:22px;max-width:60%}
+  .brandline .moon{width:68px;margin-bottom:10px}
+  .bname{font-size:54px}
+  .bsub{font-size:16px;margin-top:9px}
+  .topright{right:22px;top:22px;gap:10px}
+  .tagline{font-size:15px;padding:5px 12px}
+  .gear{width:56px;height:56px}
+  .gear svg{width:29px;height:29px}
+  .pills{gap:8px;margin-top:12px}
+  .pill{font-size:15px;padding:6px 13px}
+  .bubble{font-size:15px;padding:11px 15px;right:16px;border-radius:20px}
+  .bigbtns{gap:14px;padding:0 20px;margin-top:-22px}
+  .bigbtns button{padding:20px 6px 18px;border-radius:32px;gap:7px}
+  .bigbtns img{width:86px;height:86px}
+  .bigbtns .tx{font-size:21px}
+  .bigbtns .sub{font-size:12.5px}
+  .collect{margin:22px 20px 0;padding:18px 18px 16px;border-radius:30px}
+  .collect h3{font-size:22px}
+  .collect .more{font-size:15px}
+  .grid5{gap:10px}
+  .wt{border-radius:19px}
+  .wcard .nm{font-size:13px}
+  .wcard .lk,.wcard .ok{font-size:13px;width:22px;height:22px}
+  .bush{height:100px}
+  .foot{font-size:14px;margin:18px 0 22px}
+  .levelbar{margin:16px 20px 0;padding:16px 18px;border-radius:26px;gap:14px}
+  .lvtag{font-size:18px}
+  .lvtag b{font-size:26px}
+  .dots{gap:9px;margin-top:10px}
+  .dots i{width:17px;height:17px}
+  .lvhint{font-size:14px;margin-top:10px}
+  .chestBtn{width:86px;height:86px;border-radius:26px}
+  .chestBtn img{width:68px}
+  .chestBtn b{font-size:14px;min-width:24px;height:24px}
+  .chestbox .big{width:200px}
+  .chestbox .gain{width:160px}
+  .gname{font-size:22px}
+  .gtip{font-size:15px}
+  .okbtn{font-size:19px;padding:15px;margin-top:20px}
+  .sbox{max-width:720px;border-radius:32px 32px 0 0;padding:16px 22px calc(30px + env(safe-area-inset-bottom))}
+  .shead{margin:-16px 0 10px;padding:16px 0}
+  .shead h4{font-size:21px}
+  .shead .x{height:44px;padding:0 15px;font-size:16px}
+  .chips{gap:10px}
+  .chip{padding:10px 16px;font-size:15.5px}
+  .spk{width:120px;height:120px;font-size:44px}
+  .hint{font-size:16px;margin:4px 0 12px}
+  .opts{gap:14px}
+  .opt{min-height:150px;border-radius:28px;padding:14px 8px 12px}
+  .opt .emo{font-size:62px}
+  .opt .pic{width:106px;height:106px}
+  .opt .num{font-size:60px}
+  .opt .chip{width:76px;height:76px;border-radius:20px}
+  .opt .shape{width:80px;height:80px}
+  .opt .lab{font-size:17px}
+  .garden{gap:14px}
+  .weed{font-size:40px;padding:14px 6px;border-radius:20px}
+  .weed .badge{font-size:13px}
+  .emptybox{font-size:17px;padding:34px 16px}
+  .slots{font-size:15px;gap:10px}
+  .dhint,.dnow{font-size:14px}
+  .dprev{width:84px}
+  .sgrp b{font-size:17px}
+  .sgrp span{font-size:13.5px}
+  .dressgrid{gap:12px}
+  .dcard{border-radius:22px;padding:11px 6px 9px}
+  .dcard img{width:76px;height:76px}
+  .dcard .nm{font-size:13.5px}
+  .dcard .lock{font-size:13px}
+  .pstats,.pstats table{font-size:15px}
+  .pstats td,.pstats th{padding:8px 6px}
+  .warn{font-size:14.5px;padding:12px 14px}
+  .danger{font-size:16px;padding:14px}
+  .gatecard{max-width:480px;padding:30px 26px 24px;border-radius:34px}
+  .gmo{width:96px}
+  .gtitle{font-size:25px}
+  .gsub{font-size:15px}
+  .ginput{padding:16px;font-size:20px}
+  .gchips .chip{padding:8px 15px;font-size:15px}
+  .gbtn{font-size:20px;padding:17px}
+  .gnote{font-size:13.5px}
+  .own{font-size:16px;padding:12px 14px}
+  .mini{font-size:14px;padding:8px 13px}
+  .bk{height:96px;font-size:12px}
+  .bkrow button{font-size:14px;padding:11px}
+  .flycarrot{font-size:38px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hero" id="scene">
+    <img class="bg" src="assets/bg.jpg" alt="">
+    <div class="brandline">
+      <img class="moon" src="assets/moon.png" alt="">
+      <div class="bname">Aimi</div>
+      <div class="bsub">和小兔子一起<br>探索奇妙世界</div>
+      <div class="pills">
+        <span class="pill" id="pillCarrot">🥕 <b id="nCarrot">0</b></span>
+        <span class="pill" id="pillHeart">💛 <b id="nHeart">0</b></span>
+      </div>
+
+    </div>
+    <div class="topright">
+      <button class="gear" id="gearBtn" aria-label="家长看板">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4z" fill="#6d4728"/>
+          <path d="M19.4 13.5c.1-.5.1-1 .1-1.5s0-1-.1-1.5l1.6-1.2c.2-.2.3-.5.1-.7l-1.5-2.6c-.2-.3-.4-.4-.7-.3l-1.9.7c-.5-.4-1-.7-1.5-.9l-.3-2c0-.3-.2-.5-.5-.5h-3c-.3 0-.5.2-.5.5l-.3 2c-.6.2-1.1.5-1.5.9l-1.9-.7c-.3-.1-.5 0-.7.3L5.3 8.6c-.2.2-.1.5.1.7l1.6 1.2c-.1.5-.1 1-.1 1.5s0 1 .1 1.5l-1.6 1.2c-.2.2-.3.5-.1.7l1.5 2.6c.2.3.4.4.7.3l1.9-.7c.5.4 1 .7 1.5.9l.3 2c0 .3.2.5.5.5h3c.3 0 .5-.2.5-.5l.3-2c.6-.2 1.1-.5 1.5-.9l1.9.7c.3.1.5 0 .7-.3l1.5-2.6c.2-.2.1-.5-.1-.7l-1.6-1.2z" fill="#6d4728"/>
+        </svg>
+      </button>
+      <div class="tagline">♡ 小小花园</div>
+      <button class="tagline" id="ownerChip" title="切换主人">👧 <span id="ownerName">—</span></button>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="dollbox" id="dollbox">
+        <img class="base" id="lyBase" src="assets/doll/doll.png" alt="Aimi">
+        <img data-ly="feet" alt="">
+        <img data-ly="dress" alt="">
+        <img data-ly="coat" alt="">
+        <img data-ly="head" alt="">
+        <img data-ly="hand" alt="">
+      </div>
+      <img class="buddy" src="assets/rabbit.png" alt="小兔子">
+    </div>
+
+    <div class="bugs" id="bugs"></div>
+
+    <div class="bubble" id="bubble">点下面的按钮，跟我一起玩吧！</div>
+  </div>
+
+  <div class="bigbtns">
+    <button data-act="feed"><img src="assets/ic_rabbit.png" alt=""><span class="tx">听音喂食</span><span class="sub">听一听，选对图</span></button>
+    <button data-act="weed"><img src="assets/ic_basket.png" alt=""><span class="tx">摘菜复习</span><span class="sub">拔掉错的草</span></button>
+    <button data-act="dress"><img src="assets/ic_house.png" alt=""><span class="tx">装扮小屋</span><span class="sub">给 Aimi 换装</span></button>
+  </div>
+
+  <div class="collect">
+    <div class="ct"><h3>我的收集</h3><a class="more" id="moreWard">🦋 更多惊喜 ›</a></div>
+    <div class="grid5" id="collectRow"></div>
+  </div>
+
+  <div class="levelbar">
+    <div style="flex:1">
+      <div class="lvtag">第 <b id="lvNum">1</b> 关</div>
+      <div class="dots" id="lvDots"></div>
+      <div class="lvhint" id="lvHint">再答对 5 题就过关</div>
+    </div>
+    <button class="chestBtn locked" id="chestBtn"><img src="assets/chest.png" alt=""></button>
+  </div>
+
+  <div class="foot">
+    <a href="https://github.com/K-LIU2016/phonics-game" target="_blank" rel="noopener">灵感 · 自然拼读乐园</a>
+    <a href="javascript:void(0)" id="parentLink">家长</a>
+  </div>
+
+  <div class="bush"></div>
+</div>
+
+<div class="gate" id="gate">
+  <div class="gatecard">
+    <img class="gmo" src="assets/moon.png" alt="">
+    <div class="gtitle">主人，你叫什么名字呀？</div>
+    <div class="gsub">输入名字 + 口令就开始游戏<br>同名不同口令＝两份独立记录</div>
+    <input class="ginput" id="ownerInput" maxlength="10" placeholder="例如：Aimi / 木木"
+      autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next">
+    <input class="ginput" id="passInput" type="password" maxlength="8" placeholder="口令（4~8 位，家长定）"
+      inputmode="numeric" autocomplete="off" spellcheck="false" enterkeyhint="go">
+    <div class="gchips" id="ownerChips"></div>
+    <button class="gbtn" id="ownerGo">开始游戏</button>
+    <div class="gnote" id="gateNote"></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet"><div class="sbox" id="sbox"></div></div>
+<div id="toast"></div>
+
+<script>
+/* =========================================================================
+   Aimi 小小花园 · 幼儿英语
+   —— 词库 12 类 / 听音喂食 / 摘菜复习 / 装扮小屋 / 家长统计
+   ========================================================================= */
+
+/* ---------------- 词库 ---------------- */
+var SHAPES = {
+  circle: '<circle cx="50" cy="50" r="36" fill="#ff6b6b"/>',
+  square: '<rect x="14" y="14" width="72" height="72" rx="10" fill="#4dabf7"/>',
+  triangle: '<polygon points="50,12 92,86 8,86" fill="#ffd43b"/>',
+  star: '<polygon points="50,12 61,39 90,41 68,60 74,88 50,73 26,88 32,60 10,41 39,39" fill="#ffa94d"/>',
+  heart: '<path d="M50 88 C18 66 8 48 8 35 C8 20 21 11 32 11 C40 11 46 16 50 24 C54 16 60 11 68 11 C79 11 92 20 92 35 C92 48 82 66 50 88 Z" fill="#f783ac"/>',
+  diamond: '<polygon points="50,8 90,50 50,92 10,50" fill="#9775fa"/>',
+  cross: '<path d="M38 10 h24 v28 h28 v24 h-28 v28 h-24 v-28 h-28 v-24 h28 z" fill="#38d9a9"/>'
+};
+
+var CATS = [
+  { id:'numbers', name:'数字', icon:'1️⃣', items:[
+    {k:'one',w:'one',e:'1️⃣'},{k:'two',w:'two',e:'2️⃣'},{k:'three',w:'three',e:'3️⃣'},
+    {k:'four',w:'four',e:'4️⃣'},{k:'five',w:'five',e:'5️⃣'},{k:'six',w:'six',e:'6️⃣'},
+    {k:'seven',w:'seven',e:'7️⃣'},{k:'eight',w:'eight',e:'8️⃣'},{k:'nine',w:'nine',e:'9️⃣'},
+    {k:'ten',w:'ten',e:'🔟'}
+  ]},
+  { id:'colors', name:'颜色', icon:'🎨', items:[
+    {k:'red',w:'red',e:'🟥'},{k:'blue',w:'blue',e:'🟦'},{k:'yellow',w:'yellow',e:'🟨'},
+    {k:'green',w:'green',e:'🟩'},{k:'black',w:'black',e:'⬛'},{k:'white',w:'white',e:'⬜'},
+    {k:'orange_color',w:'orange',e:'🟧'},{k:'purple',w:'purple',e:'🟪'},
+    {k:'pink',w:'pink',e:'💗'},{k:'brown',w:'brown',e:'🟫'}
+  ]},
+  { id:'fruits', name:'水果', icon:'🍎', items:[
+    {k:'apple',w:'apple',e:'🍎'},{k:'banana',w:'banana',e:'🍌'},
+    {k:'orange_fruit',w:'orange',e:'🍊'},{k:'grape',w:'grape',e:'🍇'},
+    {k:'strawberry',w:'strawberry',e:'🍓'},{k:'watermelon',w:'watermelon',e:'🍉'},
+    {k:'pear',w:'pear',e:'🍐'},{k:'peach',w:'peach',e:'🍑'},
+    {k:'pineapple',w:'pineapple',e:'🍍'},{k:'cherry',w:'cherry',e:'🍒'}
+  ]},
+  { id:'animals', name:'动物', icon:'🐾', items:[
+    {k:'cat',w:'cat',e:'🐱'},{k:'dog',w:'dog',e:'🐶'},{k:'rabbit',w:'rabbit',e:'🐰'},
+    {k:'panda',w:'panda',e:'🐼'},{k:'tiger',w:'tiger',e:'🐯'},{k:'lion',w:'lion',e:'🦁'},
+    {k:'elephant',w:'elephant',e:'🐘'},{k:'monkey',w:'monkey',e:'🐵'},
+    {k:'duck',w:'duck',e:'🦆'},{k:'bird',w:'bird',e:'🐦'},{k:'fish',w:'fish',e:'🐟'},
+    {k:'bear',w:'bear',e:'🐻'},{k:'horse',w:'horse',e:'🐴'},{k:'cow',w:'cow',e:'🐮'}
+  ]},
+  { id:'transport', name:'交通', icon:'🚗', items:[
+    {k:'car',w:'car',e:'🚗'},{k:'bus',w:'bus',e:'🚌'},{k:'bike',w:'bike',e:'🚲'},
+    {k:'train',w:'train',e:'🚂'},{k:'plane',w:'plane',e:'✈️'},{k:'ship',w:'ship',e:'🚢'},
+    {k:'taxi',w:'taxi',e:'🚕'},{k:'truck',w:'truck',e:'🚚'},{k:'boat',w:'boat',e:'⛵'}
+  ]},
+  { id:'body', name:'身体', icon:'🖐️', items:[
+    {k:'eye',w:'eye',e:'👁️'},{k:'ear',w:'ear',e:'👂'},{k:'nose',w:'nose',e:'👃'},
+    {k:'mouth',w:'mouth',e:'👄'},{k:'hand',w:'hand',e:'✋'},{k:'foot',w:'foot',e:'🦶'},
+    {k:'teeth',w:'teeth',e:'🦷'},{k:'tongue',w:'tongue',e:'👅'}
+  ]},
+  { id:'feelings', name:'情绪', icon:'😊', items:[
+    {k:'happy',w:'happy',e:'😊'},{k:'sad',w:'sad',e:'😢'},{k:'angry',w:'angry',e:'😠'},
+    {k:'sleepy',w:'sleepy',e:'😴'},{k:'hungry',w:'hungry',e:'🤤'},{k:'scared',w:'scared',e:'😨'},
+    {k:'excited',w:'excited',e:'🤩'},{k:'surprised',w:'surprised',e:'😲'}
+  ]},
+  { id:'family', name:'家人', icon:'👨‍👩‍👧', items:[
+    {k:'daddy',w:'daddy',e:'👨'},{k:'mommy',w:'mommy',e:'👩'},{k:'baby',w:'baby',e:'👶'},
+    {k:'grandpa',w:'grandpa',e:'👴'},{k:'grandma',w:'grandma',e:'👵'},
+    {k:'brother',w:'brother',e:'👦'},{k:'sister',w:'sister',e:'👧'},
+    {k:'family',w:'family',e:'👨‍👩‍👧'}
+  ]},
+  { id:'weather', name:'天气', icon:'☀️', items:[
+    {k:'sunny',w:'sunny',e:'☀️'},{k:'rainy',w:'rainy',e:'🌧️'},{k:'cloudy',w:'cloudy',e:'☁️'},
+    {k:'windy',w:'windy',e:'🌬️'},{k:'snowy',w:'snowy',e:'❄️'},{k:'storm',w:'storm',e:'⛈️'},
+    {k:'rainbow',w:'rainbow',e:'🌈'},{k:'hot',w:'hot',e:'🔥'},{k:'cold',w:'cold',e:'🥶'}
+  ]},
+  { id:'clothes', name:'服装', icon:'👕', items:[
+    {k:'hat',w:'hat',e:'👒'},{k:'shirt',w:'shirt',e:'👕'},{k:'pants',w:'pants',e:'👖'},
+    {k:'shoes',w:'shoes',e:'👟'},{k:'socks',w:'socks',e:'🧦'},{k:'dress',w:'dress',e:'👗'},
+    {k:'coat',w:'coat',e:'🧥'},{k:'scarf_w',w:'scarf',e:'🧣'},{k:'glasses_w',w:'glasses',e:'👓'}
+  ]},
+  { id:'jobs', name:'职业', icon:'👩‍⚕️', items:[
+    {k:'doctor',w:'doctor',e:'👩‍⚕️'},{k:'teacher',w:'teacher',e:'👩‍🏫'},
+    {k:'police',w:'police',e:'👮'},{k:'cook',w:'cook',e:'👨‍🍳'},
+    {k:'farmer',w:'farmer',e:'👨‍🌾'},{k:'pilot',w:'pilot',e:'👨‍✈️'},
+    {k:'firefighter',w:'firefighter',e:'👨‍🚒'},{k:'singer',w:'singer',e:'🎤'},
+    {k:'artist',w:'artist',e:'🎨'}
+  ]},
+  { id:'shapes', name:'形状', icon:'🔷', items:[
+    {k:'circle',w:'circle',svg:'circle'},{k:'square',w:'square',svg:'square'},
+    {k:'triangle',w:'triangle',svg:'triangle'},{k:'star',w:'star',svg:'star'},
+    {k:'heart',w:'heart',svg:'heart'},{k:'diamond',w:'diamond',svg:'diamond'},
+    {k:'cross',w:'cross',svg:'cross'}
+  ]}
+];
+
+var ALL = [], MAP = {};
+CATS.forEach(function(c){
+  c.items.forEach(function(it){ it.cat = c.id; it.catName = c.name; ALL.push(it); MAP[it.k] = it; });
+});
+
+/* ---------------- 衣柜 ----------------
+   slot：dress 裙子 / coat 外套 / head 头饰 / hand 手持 / feet 鞋袜
+   img ：衣柜卡片与收集格用的小图（已裁到物件本身）
+   ly  ：舞台上叠的整张透明画布（600×1680，与 doll.png 同尺寸，天然对位）*/
+var SLOT_ORDER = ['dress','coat','head','hand','feet'];
+var SLOT_NAME = { dress:'裙子', coat:'外套', head:'头饰', hand:'手持', feet:'鞋袜' };
+var DOLL_DIR = 'assets/doll/';
+var WARDROBE = [
+  { id:'dress_green', name:'森绿碎花裙', slot:'dress', need:0,  img:DOLL_DIR+'dress_green_t.png' },
+  { id:'head_bow',    name:'粉蝴蝶结',   slot:'head',  need:0,  img:DOLL_DIR+'head_bow_t.png' },
+  { id:'head_daisy',  name:'雏菊发夹',   slot:'head',  need:3,  img:DOLL_DIR+'head_daisy_t.png' },
+  { id:'dress_pink',  name:'粉蕾丝裙',   slot:'dress', need:6,  img:DOLL_DIR+'dress_pink_t.png' },
+  { id:'head_straw',  name:'草帽',       slot:'head',  need:9,  img:DOLL_DIR+'head_straw_t.png' },
+  { id:'dress_blue',  name:'蓝背带裙',   slot:'dress', need:12, img:DOLL_DIR+'dress_blue_t.png' },
+  { id:'shoes',       name:'蕾丝鞋袜',   slot:'feet',  need:15, img:DOLL_DIR+'shoes_t.png' },
+  { id:'head_flowerband', name:'碎花发带', slot:'head', need:18, img:DOLL_DIR+'head_flowerband_t.png' },
+  { id:'cardigan',    name:'米白开衫',   slot:'coat',  need:21, img:DOLL_DIR+'cardigan_t.png' },
+  { id:'dress_yellow',name:'鹅黄连衣裙', slot:'dress', need:24, img:DOLL_DIR+'dress_yellow_t.png' },
+  { id:'head_lace',   name:'白蕾丝发带', slot:'head',  need:27, img:DOLL_DIR+'head_lace_t.png' },
+  { id:'hand_daisy',  name:'雏菊小篮',   slot:'hand',  need:30, img:DOLL_DIR+'hand_daisy_t.png' },
+  { id:'head_rosette',name:'雏菊花环',   slot:'head',  need:33, img:DOLL_DIR+'head_rosette_t.png' },
+  { id:'dress_lav',   name:'紫花吊带裙', slot:'dress', need:36, img:DOLL_DIR+'dress_lav_t.png' },
+  { id:'capelet',     name:'粉纱披肩',   slot:'coat',  need:40, img:DOLL_DIR+'capelet_t.png' },
+  { id:'hand_carrot', name:'胡萝卜篮',   slot:'hand',  need:44, img:DOLL_DIR+'hand_carrot_t.png' },
+  { id:'head_bear',   name:'小熊头套',   slot:'head',  need:48, img:DOLL_DIR+'head_bear_t.png' },
+  { id:'hand_basket', name:'小藤篮',     slot:'hand',  need:52, img:DOLL_DIR+'hand_basket_t.png' },
+  { id:'head_crown',  name:'紫花小皇冠', slot:'head',  need:56, img:DOLL_DIR+'head_crown_t.png' },
+  { id:'hand_bouquet',name:'向日葵花束', slot:'hand',  need:60, img:DOLL_DIR+'hand_bouquet_t.png' }
+];
+var WARD_MAP = {};
+WARDROBE.forEach(function(w){ w.ly = DOLL_DIR + w.id + '.png'; WARD_MAP[w.id] = w; });
+var DEF_EQUIP = { dress:'dress_green', coat:null, head:'head_bow', hand:null, feet:null };
+
+/* 未解锁判定：亲密度不够，且宝箱没送过 */
+function isLocked(w){ return S.hearts < w.need && S.owned.indexOf(w.id) < 0; }
+
+/* ---------------- 存档：按"主人名字 + 口令"分开存 ----------------
+   本地键：aimi_state_v1::<名字>::<口令指纹>（同名不同口令 = 两份独立记录）
+   云端：GET/POST api/state/<名字>?p=<口令>（服务端用 名字+口令 的 sha1 当文件名）
+   老版本的单份存档 aimi_state_v1 / lumi_state_v1，以及上一版按名字存的
+   aimi_state_v1::<名字>，都会在第一次用同样名字登录时迁移过来
+--------------------------------------------------------------- */
+var LEGACY_KEY = 'aimi_state_v1';
+var OWNER_KEY  = 'aimi_owner_v1';
+var OWNERS_KEY = 'aimi_owners_v1';
+var CREDS_KEY  = 'aimi_creds_v1';
+var OWNER = '';
+var PASS = '';
+var LV_STEP = 5;
+var DAY_MAX = 40;
+var stWarned = false;
+
+function defState(){ return { carrots:0, hearts:0, total:0, learn:{}, weeds:[], equip:JSON.parse(JSON.stringify(DEF_EQUIP)), day:{d:'',n:0}, cat:'mixed', lvl:1, prog:0, chest:0, owned:[], updatedAt:0 }; }
+var S = defState();
+
+/* 口令不落明文：本地只留一个指纹，够区分存档就行 */
+function passHash(p){
+  var h = 5381;
+  for(var i=0;i<p.length;i++){ h = ((h<<5) + h + p.charCodeAt(i)) >>> 0; }
+  return h.toString(36);
+}
+function stateKey(name, pass){ return LEGACY_KEY + '::' + name + '::' + passHash(pass); }
+function nameKey(name){ return LEGACY_KEY + '::' + name; }          // 上一版（无口令）的键
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+/* 记住用过的 名字+口令，下次一点就进 */
+function creds(){
+  try{ var a = JSON.parse(lsGet(CREDS_KEY) || '[]'); return (a instanceof Array) ? a : []; }catch(e){ return []; }
+}
+function rememberCred(n, p){
+  var a = creds().filter(function(c){ return !(c.n === n && c.p === p); });
+  a.push({n:n, p:p});
+  lsSet(CREDS_KEY, JSON.stringify(a.slice(-8)));
+  lsSet(OWNER_KEY, n);
+}
+function lastCred(){
+  var a = creds();
+  if(a.length) return a[a.length-1];
+  return { n: lsGet(OWNER_KEY) || '', p:'' };
+}
+
+/* 这台设备上已经存在哪些"按名字/口令"的存档键：
+   hasOther(name) = 有别人的；hasAny() = 只要有任何一份
+   用来判断"老版本那唯一一份存档"到底该归谁，避免新名字把老主人的进度认领走 */
+function identityNames(){
+  var out = [];
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k = localStorage.key(i) || '';
+      if(k.indexOf(LEGACY_KEY + '::') !== 0) continue;
+      var rest = k.slice((LEGACY_KEY + '::').length);
+      var nm = rest.indexOf('::') >= 0 ? rest.split('::')[0] : rest;
+      if(nm) out.push(nm);
+    }
+  }catch(e){}
+  return out;
+}
+function otherIdentityExists(name){ return identityNames().some(function(n){ return n !== name; }); }
+
+function load(name, pass){
+  S = defState();
+  var raw = (name && pass) ? lsGet(stateKey(name, pass)) : null;
+  if(!raw && name && pass) raw = lsGet(nameKey(name));                  // 上一版按名字存的
+  if(!raw && name && pass){
+    /* 最早那一版只有一份存档（键名里没名字）。只有当这台设备还没有任何"别人"的存档、
+       且存档里记着的名字和这次登录的名字一致时，才把它认领过来；
+       否则新名字（比如 lumi）会被误认成老主人的记录，看到别人的进度。 */
+    var legacy = lsGet(LEGACY_KEY) || lsGet('lumi_state_v1');
+    if(legacy){
+      var lo = null; try{ lo = JSON.parse(legacy); }catch(e){}
+      var lgOwner = (lo && (lo.owner || lo.Owner)) || '';
+      if(lgOwner){
+        if(lgOwner === name) raw = legacy;                       // 记了主人：只认名字对得上的人
+      }else if(!identityNames().length && !creds().length){
+        raw = legacy;                                            // 没记主人：只有"这台设备从没登录过任何名字"才认领
+      }
+    }
+  }
+  if(raw){ try{ var o = JSON.parse(raw); for(var k in o){ if(o[k]!==undefined) S[k]=o[k]; } }catch(e){} }
+  if(!S.learn || typeof S.learn !== 'object') S.learn = {};
+  if(!(S.weeds instanceof Array)) S.weeds = [];
+  if(!S.equip) S.equip = JSON.parse(JSON.stringify(DEF_EQUIP));
+  /* 老存档里的装备是兔子那 12 件（hat/jacket/glasses…），换了纸娃娃后这些图没了：
+     认识的 id 保留，其余丢掉；确实是老格式的，补上默认的裙子和头饰，
+     避免"存档里穿着不存在的衣服"，也避免孩子一进来光着 */
+  (function(){
+    var eq = {}, oldFmt = false;
+    SLOT_ORDER.forEach(function(sl){
+      var id = S.equip[sl];
+      eq[sl] = (id && WARD_MAP[id] && WARD_MAP[id].slot === sl) ? id : null;
+      if(id && !eq[sl]) oldFmt = true;
+    });
+    ['body','face','back'].forEach(function(sl){ if(S.equip[sl]) oldFmt = true; });
+    if(oldFmt || typeof S.equip.dress === 'undefined') eq.dress = eq.dress || DEF_EQUIP.dress;
+    if(oldFmt || typeof S.equip.head === 'undefined') eq.head = eq.head || DEF_EQUIP.head;
+    S.equip = eq;
+    if(!(S.owned instanceof Array)) S.owned = [];
+    S.owned = S.owned.filter(function(id){ return !!WARD_MAP[id]; });      // 老宝箱开出的旧物件不作数
+  })();
+  if(!S.day) S.day = {d:'',n:0};
+  if(!S.lvl || S.lvl < 1) S.lvl = 1;
+  if(typeof S.prog !== 'number') S.prog = 0;
+  if(typeof S.chest !== 'number') S.chest = 0;
+  if(!(S.owned instanceof Array)) S.owned = [];
+  if(typeof S.updatedAt !== 'number') S.updatedAt = 0;
+  var today = new Date().toISOString().slice(0,10);
+  if(S.day.d !== today){ S.day = {d:today,n:0}; }
+  if(name && pass && raw){
+    S.owner = name;                                                      // 记住这份存档属于谁
+    if(!lsGet(stateKey(name, pass))) save();                             // 迁移结果落到新键下
+  }
+}
+
+function save(){
+  if(!OWNER || !PASS) return;
+  S.updatedAt = Date.now();
+  var ok = lsSet(stateKey(OWNER, PASS), JSON.stringify(S));
+  lsSet(OWNER_KEY, OWNER);
+  if(!ok && !stWarned){
+    stWarned = true;
+    toast('这台设备的浏览器不让存记录，换 Safari/Chrome 再试');
+    var n = $('gateNote'); if(n) n.textContent = '⚠️ 当前浏览器禁止本地存储（可能开了无痕），记录存不下来';
+  }
+  pushSync();
+}
+
+/* ---------------- 云端同步（服务端用 名字+口令 当存档身份，失败不影响本地玩） ---------------- */
+var SYNC_BASE = 'api/';
+var syncTimer = null;
+function syncUrl(n, p){ return SYNC_BASE + 'state/' + encodeURIComponent(n) + '?p=' + encodeURIComponent(p); }
+function pushSync(){
+  if(!OWNER || !PASS || !window.fetch) return;
+  clearTimeout(syncTimer);
+  var payload = JSON.stringify({ pass:PASS, updatedAt:S.updatedAt, state:S });
+  syncTimer = setTimeout(function(){
+    try{
+      fetch(syncUrl(OWNER, PASS), {method:'POST', headers:{'Content-Type':'application/json'}, body:payload, cache:'no-store'})
+        .catch(function(){});
+    }catch(e){}
+  }, 1200);
+}
+function pullSync(name, pass, done){
+  if(!window.fetch) return;
+  try{
+    fetch(syncUrl(name, pass), {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if(!d || !d.state || typeof d.updatedAt !== 'number') return done && done(false);
+      if(d.updatedAt > (S.updatedAt || 0)){
+        var o = d.state;
+        for(var k in o){ if(o[k] !== undefined) S[k] = o[k]; }
+        S.updatedAt = d.updatedAt;
+        lsSet(stateKey(name, pass), JSON.stringify(S));
+        done && done(true);
+      }else{
+        if(S.updatedAt > d.updatedAt) pushSync();
+        done && done(false);
+      }
+    }).catch(function(){ done && done(false); });
+  }catch(e){ done && done(false); }
+}
+
+/* ---------------- 小工具 ---------------- */
+function $(id){ return document.getElementById(id); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function uniqWords(list){
+  var seen={}, out=[];
+  list.forEach(function(it){ if(!seen[it.w]){ seen[it.w]=1; out.push(it); } });
+  return out;
+}
+/* 词卡图案：直接用 assets/word/<k>.png 这套儿童认知插画，不再先渲染 emoji 占位，
+   避免进入「听音喂食」时先看到旧小图、再被新插画替换；仅图片加载失败时才回退 emoji。
+   数字用大号数字卡、颜色用色块卡、形状仍是内联 SVG。*/
+var WORD_DIR = 'assets/word/';
+var NUM_VALUE = { one:'1', two:'2', three:'3', four:'4', five:'5',
+                  six:'6', seven:'7', eight:'8', nine:'9', ten:'10' };
+var COLOR_HEX = { red:'#f03e3e', blue:'#4c6ef5', yellow:'#ffd43b', green:'#51cf66',
+                  black:'#2f2f2f', white:'#ffffff', orange_color:'#ff922b',
+                  purple:'#9775fa', pink:'#f783ac', brown:'#a0714f' };
+function artFail(img){
+  var s = document.createElement('span');
+  s.className = 'emo';
+  s.textContent = img.getAttribute('data-emo') || '';
+  if(img.parentNode) img.parentNode.replaceChild(s, img);
+}
+function art(it){
+  if(it.svg) return '<svg class="shape" viewBox="0 0 100 100">'+SHAPES[it.svg]+'</svg>';
+  if(NUM_VALUE[it.k]) return '<span class="num">'+NUM_VALUE[it.k]+'</span>';
+  if(COLOR_HEX[it.k]) return '<span class="chip" style="background:'+COLOR_HEX[it.k]+'"></span>';
+  return '<img class="pic" src="'+WORD_DIR+it.k+'.png" alt="'+esc(it.w)+'" draggable="false"'
+       + ' data-emo="'+esc(it.e)+'" onerror="artFail(this)">';
+}
+/* 首屏渲染完成后后台预热 84 张词卡插画，确保首次点开「听音喂食」也是直接出最终图 */
+function preloadWordArt(){
+  var ks = {};
+  ALL.forEach(function(it){ if(!it.svg && !NUM_VALUE[it.k] && !COLOR_HEX[it.k]) ks[it.k] = 1; });
+  Object.keys(ks).forEach(function(k){ var im = new Image(); im.src = WORD_DIR + k + '.png'; });
+}
+setTimeout(preloadWordArt, 400);
+var toastT;
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(function(){ t.classList.remove('show'); }, 1900);
+}
+
+/* ---------------- 语音 ---------------- */
+var VOICE = null;
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  var vs = speechSynthesis.getVoices() || [];
+  if(!vs.length) return;
+  var want = ['Ava','Allison','Samantha','Google US English','Microsoft Aria Online (Natural)','Serena','Karen','Moira','Alex'];
+  for(var i=0;i<want.length;i++){
+    for(var j=0;j<vs.length;j++){
+      if(vs[j].name && vs[j].name.indexOf(want[i]) >= 0){ VOICE = vs[j]; return; }
+    }
+  }
+  for(var j2=0;j2<vs.length;j2++){
+    if((vs[j2].lang||'').toLowerCase().indexOf('en-us') === 0){ VOICE = vs[j2]; return; }
+  }
+  for(var j3=0;j3<vs.length;j3++){
+    if((vs[j3].lang||'').toLowerCase().indexOf('en') === 0){ VOICE = vs[j3]; return; }
+  }
+}
+if('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+/* 同一时刻只许一句话在响：每开口一次就换一代，被 cancel 掉的那句
+   回调里"辈分"对不上就直接丢掉。否则 cancel() 会触发上一句的 onerror，
+   它又会把下一句排进来，越点越多、停不下来（点喇叭重复很多遍的根因） */
+var SPEECH_GEN = 0;
+function speak(text, rate, cb){
+  if(!('speechSynthesis' in window)){ if(cb) cb(); return; }
+  var gen = ++SPEECH_GEN;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = rate || 0.7; u.pitch = 1.06; u.volume = 1;
+  if(VOICE) u.voice = VOICE;
+  u.onend = u.onerror = function(){ if(gen === SPEECH_GEN && cb) cb(); };
+  speechSynthesis.speak(u);
+}
+/* ---------------- 中文"萌萌女声"：打招呼用 ----------------
+   英文用 speak()（en-US）；打招呼用中文，专门挑女声并把音调拉高一点，听起来更软更萌 */
+var ZHV = null;
+function pickZhVoice(){
+  if(!('speechSynthesis' in window)) return;
+  var vs = speechSynthesis.getVoices() || [];
+  if(!vs.length) return;
+  var want = ['Tingting','Ting-Ting','婷婷','Mei-Jia','Meijia','美佳','Sin-Ji','Sinji',
+              'Microsoft Xiaoxiao','Xiaoxiao','晓晓','Microsoft Huihui','Huihui','慧慧',
+              'Microsoft Yaoyao','Yaoyao','瑶瑶','Google 普通话','Google Chinese',
+              'Google 國語','Lili','Liang','Yu-shu','Sin-ji'];
+  for(var i=0;i<want.length;i++){
+    for(var j=0;j<vs.length;j++){
+      if(vs[j].name && vs[j].name.toLowerCase().indexOf(want[i].toLowerCase()) >= 0){ ZHV = vs[j]; return; }
+    }
+  }
+  // 退而求其次：任何 zh 开头的女声优先，再退到任意 zh
+  for(var k=0;k<vs.length;k++){
+    var lg = (vs[k].lang||'').toLowerCase();
+    if(lg.indexOf('zh') === 0 && /female|女|woman/i.test(vs[k].name||'')){ ZHV = vs[k]; return; }
+  }
+  for(var m=0;m<vs.length;m++){
+    if((vs[m].lang||'').toLowerCase().indexOf('zh') === 0){ ZHV = vs[m]; return; }
+  }
+}
+if('speechSynthesis' in window){
+  pickZhVoice();
+  var _ovc = speechSynthesis.onvoiceschanged;
+  speechSynthesis.onvoiceschanged = function(){ pickVoice(); pickZhVoice(); if(_ovc) _ovc(); };
+}
+function speakZh(text, rate, pitch, cb){
+  if(!('speechSynthesis' in window)){ if(cb) cb(); return; }
+  var gen = ++SPEECH_GEN;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-CN'; u.rate = rate || 0.92; u.pitch = pitch || 1.5; u.volume = 1;
+  if(ZHV) u.voice = ZHV;
+  u.onend = u.onerror = function(){ if(gen === SPEECH_GEN && cb) cb(); };
+  speechSynthesis.speak(u);
+}
+/* 首页招呼：小兔子用自己的语气说"欢迎回来，XXX，今天可以陪我玩吗？" */
+var greetBusy = false;
+function greetLine(){
+  return '欢迎回来，' + (OWNER || S.owner || '小主人') + '，今天可以陪我玩吗？';
+}
+function greetVoice(){
+  if(greetBusy) return;
+  greetBusy = true;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  tone(1046.5, 0,    0.45, 0.10);              // 轻轻一声"叮"，像小兔子抬头
+  tone(1568.0, 0.12, 0.60, 0.08);              // 再"咚"一下，接人声
+  setTimeout(function(){
+    speakZh(greetLine(), 0.92, 1.5, function(){
+      setTimeout(function(){ greetBusy = false; }, 300);
+    });
+  }, 320);
+}
+
+/* ---------------- 音效：Web Audio 现场合成，不依赖任何音频文件 ----------------
+   tone(freq, 延迟, 时长, 音量, 波形)：正弦钟声，指数衰减，听起来像"叮"，
+   比直接开口念单词更像幼儿 App 的开场提示音 */
+var AC = null;
+function ac(){
+  if(AC){ if(AC.state === 'suspended'){ try{ AC.resume(); }catch(e){} } return AC; }
+  try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; }
+  return AC;
+}
+function tone(freq, at, dur, gain, type){
+  var c = ac(); if(!c) return;
+  var t0 = c.currentTime + at;
+  var o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain || 0.16, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(t0); o.stop(t0 + dur + 0.04);
+}
+/* 开场「叮—咚—叮」：明亮上扬的三音铃 */
+function chimeIntro(){
+  tone(1046.5, 0,    0.55, 0.13);              // C6
+  tone(1318.5, 0.10, 0.55, 0.11);              // E6
+  tone(1568.0, 0.20, 0.80, 0.10);              // G6
+  tone(2093.0, 0.21, 0.42, 0.045, 'triangle'); // 高八度泛音，亮一点
+}
+/* 答对「叮咚↑」 */
+function chimeYes(){
+  tone(1318.5, 0,    0.30, 0.13);
+  tone(1760.0, 0.09, 0.38, 0.11);
+  tone(2637.0, 0.18, 0.42, 0.05, 'triangle');
+}
+/* 出题：先响铃，再念单词，正常一遍 + 慢一遍 */
+/* 单词朗读只允许「一条链」：每开一条就换代，旧链里还在排队的 760ms / 560ms
+   定时器到点发现辈分不对就自己退场，不会在新题里补读一遍 */
+var WORD_GEN = 0;
+function stopSpeech(){
+  WORD_GEN++;
+  try{ speechSynthesis.cancel(); }catch(e){}
+}
+function speakWord(w, done){
+  var gen = ++WORD_GEN;
+  chimeIntro();
+  setTimeout(function(){
+    if(gen !== WORD_GEN) return;
+    speak(w, 0.6, function(){
+      if(gen !== WORD_GEN) return;
+      setTimeout(function(){
+        if(gen !== WORD_GEN) return;
+        speak(w, 0.5, function(){ if(gen === WORD_GEN && done) done(); });
+      }, 560);
+    });
+  }, 760);
+}
+/* 只读一遍（答错提示用），顺带作废还没播完的整条链 */
+function speakOnce(text, rate){
+  WORD_GEN++;
+  speak(text, rate);
+}
+
+/* ---------------- 顶部与场景 ---------------- */
+function renderTop(){
+  $('nCarrot').textContent = S.carrots;
+  $('nHeart').textContent = S.hearts;
+}
+/* 把一套 equip 画到某个"纸娃娃叠图盒子"里（首页大图和小预览共用） */
+function paintDoll(box, equip){
+  if(!box) return;
+  Array.prototype.forEach.call(box.querySelectorAll('[data-ly]'), function(g){
+    var id = equip[g.getAttribute('data-ly')];
+    var w = id ? WARD_MAP[id] : null;
+    if(w && w.ly){
+      if(g.getAttribute('src') !== w.ly) g.src = w.ly;
+      g.style.display = 'block';
+    }else{
+      g.style.display = 'none';
+    }
+  });
+}
+function renderScene(){
+  paintDoll($('dollbox'), S.equip);
+  paintDoll($('dprevBox'), S.equip);
+}
+/* 蝴蝶、蜜蜂各几只，随机相位，一直在插画里飞 */
+var BUG_SET = [
+  { kind:'pink', l:'24%', t:'66%', d:'17s', n:'flyA', s:23 },
+  { kind:'blue', l:'66%', t:'16%', d:'22s', n:'flyB', s:21 },
+  { kind:'pink', l:'82%', t:'70%', d:'19s', n:'flyC', s:19 },
+  { kind:'bee',  l:'12%', t:'58%', d:'11s', n:'flyB', s:15 },
+  { kind:'bee',  l:'84%', t:'44%', d:'9s',  n:'flyC', s:14 }
+];
+/* 蝴蝶用内联 SVG 画，粉/蓝两色在任何设备上都一致（emoji 的蝴蝶颜色改不动） */
+function bflySvg(kind){
+  var c1 = kind === 'pink' ? '#ff85b6' : '#59b9f4';
+  var c2 = kind === 'pink' ? '#ffc4da' : '#b3e0fb';
+  var ln = kind === 'pink' ? '#ee5f96' : '#2f9ade';
+  var st = ' stroke="'+ln+'" stroke-width="1.1" stroke-linejoin="round"';
+  return '<svg viewBox="0 0 48 40" xmlns="http://www.w3.org/2000/svg">'
+    + '<path d="M24 21C15 4 4 6 5.5 15.5 6.8 23.5 16 25 24 21Z" fill="'+c1+'"'+st+'/>'
+    + '<path d="M24 21C33 4 44 6 42.5 15.5 41.2 23.5 32 25 24 21Z" fill="'+c1+'"'+st+'/>'
+    + '<path d="M24 22C15.5 25 8 33 13.5 36.2 18.5 39 23.5 31 24 22Z" fill="'+c2+'"'+st+'/>'
+    + '<path d="M24 22C32.5 25 40 33 34.5 36.2 29.5 39 24.5 31 24 22Z" fill="'+c2+'"'+st+'/>'
+    + '<circle cx="14" cy="13.5" r="2.3" fill="#fff" opacity=".8"/>'
+    + '<circle cx="34" cy="13.5" r="2.3" fill="#fff" opacity=".8"/>'
+    + '<ellipse cx="24" cy="23" rx="1.8" ry="7.6" fill="#8b6a51"/>'
+    + '<path d="M23 16C21.4 11 18.6 9 16.6 8" stroke="#8b6a51" stroke-width="1.2" stroke-linecap="round" fill="none"/>'
+    + '<path d="M25 16C26.6 11 29.4 9 31.4 8" stroke="#8b6a51" stroke-width="1.2" stroke-linecap="round" fill="none"/>'
+    + '<circle cx="16.2" cy="7.6" r="1" fill="#8b6a51"/><circle cx="31.8" cy="7.6" r="1" fill="#8b6a51"/>'
+    + '</svg>';
+}
+function sowBugs(){
+  var box = $('bugs'); if(!box) return;
+  box.innerHTML = '';
+  BUG_SET.forEach(function(b, i){
+    var el = document.createElement('div');
+    el.className = 'bug' + (b.kind === 'bee' ? ' bee' : '');
+    el.style.left = b.l;
+    el.style.top = b.t;
+    el.style.animationName = b.n;
+    el.style.animationDuration = b.d;
+    el.style.animationDelay = (-i * 2.3) + 's';
+    if(b.kind === 'bee'){ el.style.fontSize = b.s + 'px'; el.innerHTML = '<span>🐝</span>'; }
+    else { el.style.width = b.s + 'px'; el.innerHTML = '<span>' + bflySvg(b.kind) + '</span>'; }
+    box.appendChild(el);
+  });
+}
+function bubble(msg){ $('bubble').textContent = msg; }
+function hop(){
+  var l = $('stage');
+  l.classList.remove('happy'); void l.offsetWidth; l.classList.add('happy');
+  setTimeout(function(){ l.classList.remove('happy'); }, 1300);
+}
+function unlockCheck(){
+  // 返回这次新解锁的装扮
+  var fresh = [];
+  WARDROBE.forEach(function(w){
+    if(w.need > 0 && S.hearts === w.need) fresh.push(w);
+  });
+  return fresh;
+}
+
+/* ---------------- 每日关卡 & 宝箱 ---------------- */
+function renderLevel(){
+  if(!$('lvNum')) return;
+  $('lvNum').textContent = S.lvl;
+  var h = '';
+  for(var i=0;i<LV_STEP;i++) h += '<i class="'+(i < S.prog ? 'on' : '')+'"></i>';
+  $('lvDots').innerHTML = h;
+  $('lvHint').textContent = '再答对 ' + (LV_STEP - S.prog) + ' 题就过关';
+  var b = $('chestBtn');
+  b.className = 'chestBtn' + (S.chest > 0 ? ' has' : ' locked');
+  b.innerHTML = '<img src="assets/chest.png" alt="">' + (S.chest > 0 ? '<b>'+S.chest+'</b>' : '');
+  b.onclick = openChest;
+}
+
+function addProgress(){
+  S.prog += 1;
+  if(S.prog >= LV_STEP){
+    S.prog = 0; S.lvl += 1; S.chest += 1;
+    save(); renderLevel();
+    setTimeout(function(){ toast('🎉 过关啦！宝箱 +1，去首页打开它'); }, 1600);
+    return true;
+  }
+  save(); renderLevel();
+  return false;
+}
+
+function openChest(){
+  if(S.chest <= 0){
+    toast('答对 ' + (LV_STEP - S.prog) + ' 题就能拿到宝箱啦');
+    return;
+  }
+  var html = '<div class="shead"><h4>🎁 我的宝箱</h4><button class="x">✕</button></div>';
+  html += '<div class="chestbox"><img class="big" src="assets/chest.png">';
+  html += '<div class="gtip">点一下宝箱，看看里面装着什么～</div>';
+  html += '<button class="okbtn" id="openBtn">打开宝箱</button></div>';
+  openSheet(html);
+  $('openBtn').onclick = revealChest;
+}
+
+function revealChest(){
+  if(S.chest <= 0) return;
+  S.chest -= 1;
+  var cands = WARDROBE.filter(function(w){ return S.hearts < w.need && S.owned.indexOf(w.id) < 0; });
+  var got = null, extra = 0;
+  if(cands.length){
+    got = pick(cands);
+    S.owned.push(got.id);
+    S.equip[got.slot] = got.id;
+  }else{
+    extra = 5; S.hearts += extra;
+  }
+  save(); renderTop(); renderScene(); renderCollect(); renderLevel();
+  var h = '<div class="shead"><h4>✨ 打开啦</h4><button class="x">✕</button></div><div class="chestbox">';
+  if(got){
+    h += '<img class="gain" src="'+got.img+'">';
+    h += '<div class="gname">'+got.name+'</div>';
+    h += '<div class="gtip">已经帮你换上啦，看看小兔子～</div>';
+  }else{
+    h += '<div class="gname">5 颗爱心 💛</div>';
+    h += '<div class="gtip">装扮都收集齐啦，你真棒！</div>';
+  }
+  h += '<button class="okbtn" id="okBtn">太棒了</button></div>';
+  openSheet(h);
+  $('okBtn').onclick = closeSheet;
+  sparkleAtRabbit(); hop();
+}
+
+/* ---------------- 我的收集条 ---------------- */
+function renderCollect(){
+  var h = '';
+  WARDROBE.slice(0, 10).forEach(function(w){
+    var locked = isLocked(w);
+    var on = (S.equip[w.slot] === w.id);
+    h += '<div class="wcard'+(locked?' locked':'')+(on?' on':'')+'" data-ward="'+w.id+'">';
+    h += '<div class="wt"><img src="'+w.img+'" alt=""></div>';
+    if(locked) h += '<span class="lk">🔒</span>';
+    else if(on) h += '<span class="ok">✓</span>';
+    h += '<div class="nm">'+w.name+'</div>';
+    h += '</div>';
+  });
+  $('collectRow').innerHTML = h;
+  Array.prototype.forEach.call($('collectRow').querySelectorAll('[data-ward]'), function(el){
+    el.onclick = function(){ openDress(); };
+  });
+}
+
+/* ---------------- 弹层基础 ---------------- */
+function openSheet(html){
+  $('sbox').innerHTML = html;
+  $('sheet').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  var head = $('sbox').querySelector('.shead');
+  var x = head ? head.querySelector('.x') : null;
+  if(head && !x){
+    x = document.createElement('button');
+    x.className = 'x';
+    head.appendChild(x);
+  }
+  if(x){
+    x.type = 'button';
+    x.textContent = '← 返回';
+    x.setAttribute('aria-label', '返回');
+    x.onclick = closeSheet;
+  }
+}
+function closeSheet(){
+  $('sheet').classList.remove('show');
+  document.body.style.overflow = '';
+  stopSpeech();               // 关掉面板就别在背后接着念了
+  feedSpeaking = false;
+}
+$('sheet').addEventListener('click', function(ev){ if(ev.target === $('sheet')) closeSheet(); });
+
+/* =========================================================================
+   听音喂食
+   ========================================================================= */
+var feed = { cat:'mixed', item:null, opts:[], locked:false };
+
+function catChips(active, withMixed){
+  var h = '';
+  if(withMixed) h += '<button class="chip'+(active==='mixed'?' on':'')+'" data-cat="mixed">🎲 混合</button>';
+  CATS.forEach(function(c){
+    h += '<button class="chip'+(active===c.id?' on':'')+'" data-cat="'+c.id+'">'+c.icon+' '+c.name+'</button>';
+  });
+  return h;
+}
+
+function openFeed(){
+  var html = '';
+  html += '<div class="shead"><h4>🐰 听音喂食</h4><button class="x">✕</button></div>';
+  html += '<div class="chips" id="chips">'+catChips(feed.cat, true)+'</div>';
+  html += '<div class="quiz" id="quiz"></div>';
+  openSheet(html);
+  Array.prototype.forEach.call($('sbox').querySelectorAll('[data-cat]'), function(el){
+    el.onclick = function(){
+      feed.cat = el.dataset.cat; S.cat = feed.cat; save();
+      Array.prototype.forEach.call($('sbox').querySelectorAll('[data-cat]'), function(e2){
+        e2.classList.toggle('on', e2.dataset.cat === feed.cat);
+      });
+      nextFeed();
+    };
+  });
+  nextFeed();
+}
+
+function feedPool(){
+  if(feed.cat === 'mixed') return uniqWords(ALL.slice());
+  var c = CATS.filter(function(x){ return x.id === feed.cat; })[0];
+  return c ? uniqWords(c.items.slice()) : uniqWords(ALL.slice());
+}
+
+function nextFeed(){
+  stopSpeech();                 // 上一题的朗读（连同排队的定时器）整条作废
+  feedSpeaking = false;
+  var pool = feedPool();
+  var item = pick(pool);
+  var others = shuffle(pool.filter(function(x){ return x.w !== item.w; })).slice(0, 3);
+  var opts = shuffle([item].concat(others));
+  feed.item = item; feed.opts = opts; feed.locked = false;
+
+  var q = '<button class="spk" id="spk">🔊</button>';
+  q += '<div class="hint" id="hint">点喇叭听一听，选出 Aimi 想吃的</div>';
+  q += '<div class="opts" id="opts">';
+  opts.forEach(function(o, i){
+    q += '<button class="opt" data-i="'+i+'">'+art(o)+'<span class="lab">'+o.w+'</span></button>';
+  });
+  q += '</div>';
+  $('quiz').innerHTML = q;
+
+  $('spk').onclick = function(){ feedPlayWord(item.w); };
+  Array.prototype.forEach.call($('opts').querySelectorAll('.opt'), function(el){
+    el.onclick = function(){ answerFeed(parseInt(el.dataset.i,10), el); };
+  });
+  // 自动读一遍（首次需用户手势，失败也无妨）
+  setTimeout(function(){
+    if($('sheet').classList.contains('show') && feed.item === item) feedPlayWord(item.w);
+  }, 260);
+  bubble('我想吃“'+item.w+'”，帮我选出来～');
+}
+
+/* 点喇叭：一轮读完（0.6 正常 + 0.5 慢速）之前再点都不叠加；
+   一轮读完后点，才从头再读一遍。读完由 speakWord 的 done 回调解锁，
+   万一设备不出声（回调没回来）也有 6 秒兜底，不会把按钮锁死 */
+var feedSpeaking = false, feedSpeakTimer = 0;
+function feedPlayWord(w){
+  if(!w || feedSpeaking) return;
+  feedSpeaking = true;
+  var b = $('spk');
+  if(b) b.classList.add('playing');
+  clearTimeout(feedSpeakTimer);
+  feedSpeakTimer = setTimeout(function(){ feedPlayEnd(); }, 6000);   // 兜底解锁
+  speakWord(w, function(){ feedPlayEnd(); });
+}
+function feedPlayEnd(){
+  feedSpeaking = false;
+  clearTimeout(feedSpeakTimer);
+  var b = $('spk');
+  if(b) b.classList.remove('playing');
+}
+
+function addCarrot(){}
+
+function answerFeed(i, el){
+  if(feed.locked) return;
+  var chosen = feed.opts[i];
+  var it = feed.item;
+  if(chosen.w === it.w){
+    feed.locked = true;
+    el.classList.add('right','reveal');
+    S.hearts += 1; S.total += 1;
+    var L = S.learn[it.k] || (S.learn[it.k] = {r:0,w:0});
+    L.r += 1;
+    var reward = 1;
+    if(S.day.n >= DAY_MAX){ reward = 0; }
+    S.day.n += 1;
+    S.carrots += reward;
+    addProgress();
+    // 拔掉对应的杂草
+    var wi = S.weeds.indexOf(it.k);
+    if(wi >= 0) S.weeds.splice(wi, 1);
+    save(); renderTop(); renderScene(); renderCollect();
+    hop();
+    if(reward){ flyCarrot(el, '🥕'); bumpPill('pillCarrot'); }
+    sparkleAtRabbit();
+    speakReward(it.w);
+    // 新解锁提示
+    var fresh = unlockCheck();
+    if(fresh.length){
+      setTimeout(function(){ toast('🎉 解锁新装扮：' + fresh[0].name); }, 700);
+    }
+    if(reward === 0 && S.day.n === DAY_MAX + 1){
+      toast('Aimi 吃饱啦，明天再来喂它～');
+    }
+    bubble('好吃！这是 “' + it.w + '” ✨');
+    setTimeout(function(){ if($('sheet').classList.contains('show')) nextFeed(); }, 1900);
+  }else{
+    var L2 = S.learn[it.k] || (S.learn[it.k] = {r:0,w:0});
+    L2.w += 1;
+    if(S.weeds.indexOf(it.k) < 0 && S.weeds.length < 12) S.weeds.push(it.k);
+    save();
+    el.classList.add('wrong');
+    setTimeout(function(){ el.classList.remove('wrong'); el.classList.add('gone'); }, 400);
+    speakOnce(it.w, 0.72);
+    bubble('再听一次：“' + it.w + '”');
+    $('hint').textContent = '没关系，再听一次，试试别的图';
+    // 连错两次直接给答案
+    setTimeout(function(){
+      if(feed.locked) return;
+      Array.prototype.forEach.call($('opts').querySelectorAll('.opt'), function(e2){
+        var o = feed.opts[parseInt(e2.dataset.i,10)];
+        if(o.w === it.w){ e2.classList.add('reveal'); e2.classList.add('right'); }
+      });
+    }, 1600);
+  }
+}
+
+function flyCarrot(fromEl, emoji){
+  var stage = $('stage');
+  if(!stage || !fromEl) return;
+  var a = fromEl.getBoundingClientRect(), b = stage.getBoundingClientRect();
+  var sx = a.left + a.width/2, sy = a.top + a.height/2;
+  var tx = b.left + b.width*0.52, ty = b.top + b.height*0.56;
+  var f = document.createElement('div');
+  f.className = 'flycarrot'; f.textContent = emoji || '🥕';
+  f.style.left = sx + 'px'; f.style.top = sy + 'px';
+  f.style.setProperty('--tx', (tx - sx) + 'px');
+  f.style.setProperty('--ty', (ty - sy) + 'px');
+  document.body.appendChild(f);
+  requestAnimationFrame(function(){ f.classList.add('go'); });
+  setTimeout(function(){
+    f.remove();
+    var p = document.createElement('div');
+    p.className = 'plus1'; p.textContent = '+1';
+    p.style.left = tx + 'px'; p.style.top = (ty - 14) + 'px';
+    document.body.appendChild(p);
+    setTimeout(function(){ p.remove(); }, 1000);
+  }, 700);
+}
+
+function sparkleAtRabbit(){
+  var stage = $('stage'); if(!stage) return;
+  var b = stage.getBoundingClientRect();
+  var cx = b.left + b.width/2, cy = b.top + b.height*0.42;
+  var chars = ['✨','⭐','💛','✨','🌟','💫'];
+  for(var i=0;i<6;i++){
+    (function(i){
+      var sp = document.createElement('div');
+      sp.className = 'spark'; sp.textContent = chars[i%chars.length];
+      sp.style.left = cx + 'px'; sp.style.top = cy + 'px';
+      sp.style.setProperty('--sx', (Math.random()*96-48) + 'px');
+      sp.style.setProperty('--sy', (-34-Math.random()*54) + 'px');
+      sp.style.animationDelay = (i*45) + 'ms';
+      document.body.appendChild(sp);
+      setTimeout(function(){ sp.remove(); }, 1050 + i*45);
+    })(i);
+  }
+}
+
+function bumpPill(id){
+  var p = $(id); if(!p) return;
+  p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump');
+}
+
+/* 答对：Yes! word → 慢读 word → 更慢再读一遍 */
+function speakReward(w){
+  WORD_GEN++;                   // 作废还没播完的整条朗读链，避免和奖励音叠在一起
+  chimeYes();
+  setTimeout(function(){
+    speak('Yes! ' + w, 0.85, function(){
+      setTimeout(function(){
+        speak(w, 0.6, function(){
+          setTimeout(function(){ speak(w, 0.48); }, 420);
+        });
+      }, 420);
+    });
+  }, 520);
+}
+
+/* =========================================================================
+   摘菜复习
+   ========================================================================= */
+function openWeeds(){
+  var html = '';
+  html += '<div class="shead"><h4>🧺 摘菜复习</h4><button class="x">✕</button></div>';
+  if(!S.weeds.length){
+    html += '<div class="emptybox">菜地很干净，没有杂草啦！<br>去「听音喂食」多学几个新词吧～</div>';
+  }else{
+    html += '<div class="hint" style="margin:0 0 4px">这里长出来的是你答错过的词，点一颗拔掉它</div>';
+    html += '<div class="garden" id="garden">';
+    S.weeds.forEach(function(k, i){
+      var it = MAP[k];
+      var wrongN = (S.learn[k] && S.learn[k].w) || 1;
+      html += '<button class="weed" data-k="'+k+'">🌿<span class="badge">'+wrongN+'</span></button>';
+    });
+    html += '</div>';
+  }
+  html += '<div class="quiz" id="quiz"></div>';
+  openSheet(html);
+  Array.prototype.forEach.call($('sbox').querySelectorAll('[data-k]'), function(el){
+    el.onclick = function(){ weedQuiz(el.dataset.k, el); };
+  });
+}
+
+function weedQuiz(key, el){
+  var it = MAP[key];
+  if(!it) return;
+  var pool = uniqWords(ALL.slice()).filter(function(x){ return x.w !== it.w; });
+  var opts = shuffle([it].concat(shuffle(pool).slice(0,2)));
+  var q = '<button class="spk" id="spk">🔊</button>';
+  q += '<div class="hint">听一听，这是哪一样？</div>';
+  q += '<div class="opts" id="opts">';
+  opts.forEach(function(o, i){ q += '<button class="opt" data-i="'+i+'">'+art(o)+'<span class="lab">'+o.w+'</span></button>'; });
+  q += '</div>';
+  $('quiz').innerHTML = q;
+  $('spk').onclick = function(){ speakWord(it.w); };
+  setTimeout(function(){ speakWord(it.w); }, 200);
+  var locked = false;
+  Array.prototype.forEach.call($('opts').querySelectorAll('.opt'), function(b){
+    b.onclick = function(){
+      if(locked) return;
+      var o = opts[parseInt(b.dataset.i,10)];
+      if(o.w === it.w){
+        locked = true;
+        b.classList.add('right','reveal');
+        S.hearts += 1; S.total += 1; S.carrots += (S.day.n >= DAY_MAX ? 0 : 1); S.day.n += 1;
+        addProgress();
+        var L = S.learn[it.k] || (S.learn[it.k] = {r:0,w:0}); L.r += 1;
+        var wi = S.weeds.indexOf(it.k); if(wi >= 0) S.weeds.splice(wi, 1);
+        save(); renderTop(); renderCollect(); hop();
+        flyCarrot(b, '🧺'); bumpPill('pillCarrot'); sparkleAtRabbit();
+        speakReward(it.w);
+        bubble('摘到啦！这是 “' + it.w + '” ✨');
+        setTimeout(function(){
+          if($('sheet').classList.contains('show')) openWeeds();
+        }, 1700);
+      }else{
+        var L2 = S.learn[it.k] || (S.learn[it.k] = {r:0,w:0}); L2.w += 1; save();
+        b.classList.add('wrong');
+        setTimeout(function(){ b.classList.remove('wrong'); b.classList.add('gone'); }, 400);
+        speakOnce(it.w, 0.72);
+      }
+    };
+  });
+}
+
+/* =========================================================================
+   装扮小屋
+   ========================================================================= */
+function wardrobeCard(w){
+  var locked = isLocked(w);
+  var on = (S.equip[w.slot] === w.id);
+  var h = '<div class="dcard'+(on?' on':'')+(locked?' locked':'')+'" data-id="'+w.id+'">';
+  h += '<img src="'+w.img+'" alt="">';
+  h += '<div class="nm">'+w.name+'</div>';
+  if(locked) h += '<div class="lock">还需 '+(w.need - S.hearts)+' 颗💛</div>';
+  else if(on) h += '<div class="lock" style="color:#d76a92">已穿戴</div>';
+  else h += '<div class="lock" style="color:#7aa06f">点我换上</div>';
+  h += '</div>';
+  return h;
+}
+
+var DOLL_LAYERS = '<img class="base" src="' + DOLL_DIR + 'doll.png" alt="">'
+  + '<img data-ly="feet" alt=""><img data-ly="dress" alt=""><img data-ly="coat" alt="">'
+  + '<img data-ly="head" alt=""><img data-ly="hand" alt="">';
+
+/* 换装后只改卡片状态，不重建面板：面板不会跳回顶部，小预览立刻变 */
+function refreshDressSheet(){
+  var box = $('sbox'); if(!box) return;
+  Array.prototype.forEach.call(box.querySelectorAll('[data-id]'), function(el){
+    var w = WARD_MAP[el.dataset.id]; if(!w) return;
+    var locked = isLocked(w), on = (S.equip[w.slot] === w.id);
+    if(on) el.classList.add('on'); else el.classList.remove('on');
+    if(locked) el.classList.add('locked'); else el.classList.remove('locked');
+    var lb = el.querySelector('.lock');
+    if(lb){
+      lb.textContent = locked ? ('还需 ' + (w.need - S.hearts) + ' 颗💛') : (on ? '已穿戴' : '点我换上');
+      lb.style.color = on ? '#d76a92' : (locked ? '#b26a6a' : '#7aa06f');
+    }
+  });
+  Array.prototype.forEach.call(box.querySelectorAll('.sgrp'), function(g){
+    var sl = g.getAttribute('data-slot'); if(!sl) return;
+    var cur = S.equip[sl] ? (WARD_MAP[S.equip[sl]] ? WARD_MAP[S.equip[sl]].name : '') : '';
+    var sp = g.querySelector('span');
+    if(sp) sp.textContent = cur ? ('正在穿：' + cur) : '空着';
+  });
+  var now = $('dnow'); if(now) now.innerHTML = dressSummary();
+  paintDoll($('dprevBox'), S.equip);
+}
+
+/* 一句话说清现在身上都有什么 */
+function dressSummary(){
+  var parts = [];
+  SLOT_ORDER.forEach(function(sl){
+    var id = S.equip[sl];
+    if(id && WARD_MAP[id]) parts.push(SLOT_NAME[sl] + '·' + WARD_MAP[id].name);
+  });
+  return parts.length ? ('现在：' + parts.join('　') ) : '现在什么都没穿，点下面的卡片试试～';
+}
+
+function openDress(){
+  var html = '';
+  html += '<div class="shead"><h4>🏠 装扮小屋</h4><button class="x">✕</button></div>';
+  html += '<div class="dtop"><div class="dleft"><div class="slots">💛 亲密度 <b style="color:#6b4f3a">'+S.hearts+'</b></div>';
+  html += '<div class="dhint">每答对一题 +1，越玩解锁越多。裙子、外套、头饰、手持、鞋袜各一件，可以同时穿。</div>';
+  html += '<div class="dnow" id="dnow">'+dressSummary()+'</div></div>';
+  html += '<div class="dprev"><div class="dpbox" id="dprevBox">'+DOLL_LAYERS+'</div></div></div>';
+  SLOT_ORDER.forEach(function(sl){
+    var list = WARDROBE.filter(function(w){ return w.slot === sl; });
+    if(!list.length) return;
+    var cur = S.equip[sl] ? (WARD_MAP[S.equip[sl]] ? WARD_MAP[S.equip[sl]].name : '') : '';
+    html += '<div class="sgrp" data-slot="'+sl+'"><b>'+SLOT_NAME[sl]+'</b><span>'+(cur ? '正在穿：'+cur : '空着')+'</span></div>';
+    html += '<div class="dressgrid">';
+    list.forEach(function(w){ html += wardrobeCard(w); });
+    html += '</div>';
+  });
+  html += '<div class="warn">再点一次已经穿上的，就会把它脱下来。</div>';
+  openSheet(html);
+  paintDoll($('dprevBox'), S.equip);
+  Array.prototype.forEach.call($('sbox').querySelectorAll('[data-id]'), function(el){
+    el.onclick = function(){
+      var id = el.dataset.id;
+      var w = WARD_MAP[id];
+      if(!w) return;
+      if(isLocked(w)){ toast('再答对 '+(w.need - S.hearts)+' 题，或者开宝箱也能拿到～'); return; }
+      if(S.equip[w.slot] === id){ S.equip[w.slot] = null; }
+      else { S.equip[w.slot] = id; }
+      save(); renderScene(); renderCollect(); refreshDressSheet();
+      if(S.equip[w.slot]) { toast('换好啦：' + w.name); hop(); }
+      else { toast('脱下来啦'); }
+    };
+  });
+}
+
+/* =========================================================================
+   家长页
+   ========================================================================= */
+function openParent(){
+  var h = '';
+  h += '<div class="shead"><h4>👨‍👩‍👧 家长看板</h4><button class="x">✕</button></div>';
+  h += '<div class="own"><span>👧 当前主人：<b>'+esc(OWNER || '未登录')+'</b></span>'+
+       '<button class="mini" id="switchOwner">切换主人</button></div>';
+  h += '<div class="warn" style="margin:6px 0 0">存档身份：<b>'+esc(OWNER || '—')+'</b> / 口令指纹 <b>'+passHash(PASS || '')+'</b>'+
+       '（同名不同口令是两份互不相干的记录）</div>';
+  h += '<div class="pstats">';
+  h += '累计答题 <b>'+S.total+'</b> 题 · 今日 <b>'+S.day.n+'</b> 题（每日上限 '+DAY_MAX+' 题后不再发放胡萝卜）<br>';
+  h += '胡萝卜 <b>'+S.carrots+'</b> · 亲密度 <b>'+S.hearts+'</b> · 待复习杂草 <b>'+S.weeds.length+'</b><br><br>';
+
+  h += '<table><tr><th>主题</th><th class="num">对</th><th class="num">错</th><th class="num">正确率</th></tr>';
+  CATS.forEach(function(c){
+    var r=0,w=0;
+    c.items.forEach(function(it){ var L=S.learn[it.k]; if(L){ r+=L.r; w+=L.w; } });
+    var tot = r+w;
+    h += '<tr><td>'+c.icon+' '+c.name+'</td><td class="num">'+r+'</td><td class="num">'+w+'</td><td class="num">'+
+      (tot? Math.round(r*100/tot)+'%' : '—')+'</td></tr>';
+  });
+  h += '</table>';
+
+  var wrongs = ALL.filter(function(it){ var L=S.learn[it.k]; return L && L.w >= 2; })
+    .sort(function(a,b){ return S.learn[b.k].w - S.learn[a.k].w; }).slice(0,10);
+  if(wrongs.length){
+    h += '<div class="warn"><b>错 2 次以上的词</b><br>';
+    h += wrongs.map(function(it){ return it.w+'（错'+S.learn[it.k].w+'）'; }).join('　');
+    h += '</div>';
+  }else{
+    h += '<div class="warn">目前没有反复错的词，继续保持～</div>';
+  }
+  h += '</div>';
+  h += '<div class="warn"><b>存档备份</b>（换设备/换浏览器时用：复制下面这段，粘到另一台的输入框里点"导入"）'+
+       '<textarea class="bk" id="bkBox" readonly>'+JSON.stringify(S)+'</textarea>'+
+       '<div class="bkrow"><button id="bkCopy">复制存档码</button><button id="bkImport">导入存档码</button></div></div>';
+  h += '<button class="danger" id="resetAll">清空「'+esc(OWNER || '当前')+'」的学习记录（只清这一份）</button>';
+  openSheet(h);
+  $('switchOwner').onclick = function(){ closeSheet(); askOwner(true); };
+  $('bkCopy').onclick = function(){
+    var box = $('bkBox'); box.select(); box.setSelectionRange(0, 999999);
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(box.value); }
+      else { document.execCommand('copy'); }
+      toast('存档码已复制');
+    }catch(e){ toast('长按上面的框手动复制～'); }
+  };
+  $('bkImport').onclick = function(){
+    var t = prompt('把另一台设备复制来的存档码整段粘进来：');
+    if(!t) return;
+    try{
+      var o = JSON.parse(t);
+      if(!o || typeof o !== 'object' || !o.learn) throw 0;
+      S = defState();
+      for(var k in o){ if(o[k] !== undefined) S[k] = o[k]; }
+      S.updatedAt = Date.now();
+      save(); renderTop(); renderScene(); renderCollect(); renderLevel(); openParent(); toast('已导入 '+OWNER+' 的记录');
+    }catch(e){ toast('存档码看不懂，检查有没有复制全'); }
+  };
+  $('resetAll').onclick = function(){
+    if(!confirm('确定清空「'+OWNER+'」这份记录（胡萝卜、亲密度、错词、装扮）？\n其他名字/口令的存档完全不受影响，且无法恢复。')) return;
+    S = defState(); S.day = {d:new Date().toISOString().slice(0,10),n:0};
+    save(); renderTop(); renderScene(); renderCollect(); renderLevel(); openParent(); toast('已清空');
+  };
+}
+
+/* =========================================================================
+   主人登录：每次打开/刷新先问一句"主人，你叫什么名字"
+   ========================================================================= */
+function renderOwner(){ var el = $('ownerName'); if(el) el.textContent = OWNER || '—'; }
+
+function fillGate(last){
+  $('ownerInput').value = last.n || '';
+  $('passInput').value = last.p || '';
+  var list = creds();
+  if(!list.length) list = [{n:'Aimi', p:''}];
+  var box = $('ownerChips');
+  box.innerHTML = '';
+  var byName = {};
+  list.forEach(function(c){ (byName[c.n] = byName[c.n] || []).push(c); });
+  var dots = ['①','②','③','④','⑤'];
+  Object.keys(byName).forEach(function(n){
+    byName[n].forEach(function(c, i){
+      var b = document.createElement('button');
+      b.className = 'chip' + (c.n === last.n && c.p === last.p ? ' on' : '');
+      b.textContent = '👧 ' + n + (byName[n].length > 1 ? ' ' + (dots[i] || (i+1)) : '');
+      b.onclick = function(){
+        if(c.p){ startAs(c.n, c.p); }       // 记过口令的，一点就进
+        else { $('ownerInput').value = c.n; $('passInput').focus(); }   // 没记口令就补一下
+      };
+      box.appendChild(b);
+    });
+  });
+  $('gateNote').textContent = '';
+  try{
+    localStorage.setItem('aimi_probe','1');
+    localStorage.removeItem('aimi_probe');
+  }catch(e){
+    $('gateNote').textContent = '⚠️ 这个浏览器不允许保存本地记录（无痕/内置浏览器），先用家长页的"存档码"备份吧';
+  }
+}
+
+function askOwner(isSwitch){
+  closeSheet();
+  OWNER = ''; PASS = '';
+  fillGate(lastCred());
+  $('gate').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  if(isSwitch) $('gateNote').textContent = '换个名字或口令就是换一份存档，原来的记录不会丢～';
+  setTimeout(function(){
+    var i = $('ownerInput');
+    try{ i.focus(); i.setSelectionRange(0, i.value.length); }catch(e){}
+  }, 140);
+}
+
+function startAs(name, pass){
+  name = String(name || '').replace(/\s+/g,' ').trim().slice(0,10);
+  pass = String(pass || '').trim();
+  if(!name){ toast('先输入一个名字呀～'); $('ownerInput').focus(); return; }
+  if(pass.length < 4 || pass.length > 8){
+    toast('口令 4~8 位，家长随便定一个');
+    $('passInput').focus();
+    $('gateNote').textContent = '口令的作用：别人也用 Aimi 这个名字，只要口令不同就是另一份记录，不会混在一起。';
+    return;
+  }
+  OWNER = name; PASS = pass;
+  load(name, pass);          // 先读档：load() 里要用"这台设备此前有没有过任何人"来判断老存档归属，
+  rememberCred(name, pass);  // 所以记住本次登录要放在读档之后，否则会把自己刚写进去的记录当成"别人"的
+  feed.cat = S.cat || 'mixed';
+  if(feed.cat !== 'mixed' && !CATS.some(function(c){ return c.id === feed.cat; })) feed.cat = 'mixed';
+  renderTop(); renderScene(); renderCollect(); renderLevel(); renderOwner();
+  $('gate').classList.remove('show');
+  document.body.style.overflow = '';
+  bubble('欢迎回来，'+name+'！今天可以陪我玩吗？');
+  greetVoice();   // 在点击手势里立即触发，iOS 才允许出声
+  pullSync(name, pass, function(got){
+    if(!got) return;
+    renderTop(); renderScene(); renderCollect(); renderLevel(); renderOwner();
+    toast('已接上次的进度：共 '+S.total+' 题');
+  });
+}
+
+/* =========================================================================
+   绑定
+   ========================================================================= */
+askOwner(false);
+renderTop(); renderScene(); renderCollect(); renderLevel(); renderOwner(); sowBugs();
+// 调试/预览：地址栏加 #try=hat,jacket,glasses 可先看看装扮效果（不影响存档）
+(function(){
+  var m = /try=([\w,]+)/.exec(location.hash || '');
+  if(!m) return;
+  m[1].split(',').forEach(function(id){
+    var w = WARDROBE.filter(function(x){ return x.id === id; })[0];
+    if(w) S.equip[w.slot] = id;
+  });
+  renderScene(); renderCollect();
+})();
+feed.cat = S.cat || 'mixed';
+$('parentLink').onclick = openParent;
+$('ownerChip').onclick = function(){ askOwner(true); };
+$('ownerGo').onclick = function(){ startAs($('ownerInput').value, $('passInput').value); };
+function gateEnter(e){
+  if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); startAs($('ownerInput').value, $('passInput').value); }
+}
+$('ownerInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); $('passInput').focus(); }
+});
+$('passInput').addEventListener('keydown', gateEnter);
+// 切后台/关页面时再落一次盘，防止移动端直接杀进程丢最后一次保存
+function flushLocal(){ if(OWNER && PASS) lsSet(stateKey(OWNER, PASS), JSON.stringify(S)); }
+window.addEventListener('pagehide', flushLocal);
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'hidden') flushLocal();
+});
+
+Array.prototype.forEach.call(document.querySelectorAll('.bigbtns button'), function(b){
+  b.onclick = function(){
+    var act = b.dataset.act;
+    if(act === 'feed') openFeed();
+    else if(act === 'weed') openWeeds();
+    else if(act === 'dress') openDress();
+  };
+});
+$('moreWard').onclick = openDress;
+
+// 长按标题 / 点齿轮 进家长页
+var pressT = null;
+var brandEl = document.querySelector('.bname');
+brandEl.style.userSelect = 'none';
+brandEl.addEventListener('touchstart', function(){ pressT = setTimeout(openParent, 700); });
+brandEl.addEventListener('touchend', function(){ clearTimeout(pressT); });
+brandEl.addEventListener('mousedown', function(){ pressT = setTimeout(openParent, 700); });
+brandEl.addEventListener('mouseup', function(){ clearTimeout(pressT); });
+$('gearBtn').onclick = openParent;
+// 点气泡 = 让小兔子再招呼一次
+if($('bubble')) $('bubble').onclick = function(){ greetVoice(); };
+
+// 首次进入打个招呼
+setTimeout(function(){
+  if(!$('gate') || !$('gate').classList.contains('show')) return; // 已经在首页了就不再改口
+  var s = new Date().getHours();
+  bubble(s < 11 ? '早上好！我是 Aimi，今天我们学新词～' : (s < 18 ? '下午好！我是 Aimi，一起玩吧～' : '晚上好！我是 Aimi，玩一会儿就睡觉～'));
+}, 800);
+</script>
+</body>
+</html>
